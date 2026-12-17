@@ -146,7 +146,7 @@
 <script>
   // ==== CONFIG ====================================================
   // Replace with the public address of your upload server (see README).
-  const UPLOAD_URL = "https://optimum-parcel-symbol-taxi.trycloudflare.com/upload";
+  const UPLOAD_URL = "https://script.google.com/macros/s/AKfycbyzulJJTfvBoMYWoQzFm-Y5jXeAmFOp8wg_3SsjBMh_RZhNeJAF4UKMlCGqhLZcaS5p/exec";
   const MAX_PER_PERSON = 10;
   const STORAGE_KEY = "yearEndPartyUploaded";
   const MAX_SIDE = 1920;  // photos are resized to this longest side before upload (faster, fewer failures)
@@ -168,6 +168,16 @@
     } catch (err) {
       return file;
     }
+  }
+
+  // Reads a file as base64 text (without the "data:...;base64," prefix).
+  function toBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1]);
+      reader.onerror = () => reject(new Error("Could not read a photo."));
+      reader.readAsDataURL(file);
+    });
   }
 
   const picker = document.getElementById("picker");
@@ -286,12 +296,18 @@
     setStep(2);
     setStatus("Uploading...");
 
-    const form = new FormData();
     const photos = await Promise.all(selected.map(shrinkImage));
-    photos.forEach(f => form.append("photos", f, f.name));
 
     try {
-      const res = await fetch(UPLOAD_URL, { method: "POST", body: form });
+      // Sent as text/plain JSON so the browser needs no CORS preflight (Google Apps Script requirement).
+      const payload = {
+        photos: await Promise.all(photos.map(async f => ({ name: f.name, data: await toBase64(f) }))),
+      };
+      const res = await fetch(UPLOAD_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+      });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `Upload failed (${res.status})`);
 
