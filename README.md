@@ -97,3 +97,16 @@ npx wrangler deploy
 `wrangler deploy` prints a URL like `https://party-upload.<you>.workers.dev`. Put `<that URL>/upload` into `UPLOAD_URL` in `index.html`, commit, and push.
 
 To move photos to the SharePoint folder after the party, download them from the R2 bucket in the Cloudflare dashboard (or `npx wrangler r2 object get`) and upload them to SharePoint.
+
+## Google Apps Script option (works with the laptop off, no card needed)
+
+`apps-script/Code.gs` receives uploads on Google's servers and saves them to a Google Drive folder.
+
+One-time setup:
+1. In Google Drive, create a folder called `Year-End Party Photos`. Open it and copy the ID from the address bar (the part after `/folders/`).
+2. Go to https://script.google.com, click **New project**, and replace the default code with the contents of `apps-script/Code.gs`.
+3. Replace `PASTE_GOOGLE_DRIVE_FOLDER_ID_HERE` with the folder ID from step 1.
+4. Click **Deploy → New deployment**, choose type **Web app**, set **Execute as: Me** and **Who has access: Anyone**, then click **Deploy** and authorize when asked.
+5. Copy the **Web app URL** and send it to the organizer, who will put it in `UPLOAD_URL` in `index.html`.
+
+Photos land in the Google Drive folder. After the party, move them to the SharePoint folder.
