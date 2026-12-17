@@ -82,3 +82,18 @@ Then generate the QR code for `https://YOUR-USERNAME.github.io/year-end-party-20
 - **Accepted types:** jpg, jpeg, png, heic, webp, gif. Anything else is rejected.
 - **Security:** anyone with the link can upload. Keep the tunnel running only for the event, and stop `server.py` and `cloudflared` afterward.
 - **Check the sync:** after a test upload, confirm the file appears in the OneDrive folder and in the company OneDrive web app.
+
+## Cloud upload (works with the laptop off)
+
+`worker/index.js` is a free Cloudflare Worker that receives uploads and saves them to Cloudflare R2 storage. The page on GitHub Pages sends photos to it, so the laptop does not need to be on.
+
+One-time setup (needs a free Cloudflare account; enable R2 in the dashboard first):
+```bash
+npm install -g wrangler
+npx wrangler login
+npx wrangler r2 bucket create year-end-party-photos
+npx wrangler deploy
+```
+`wrangler deploy` prints a URL like `https://party-upload.<you>.workers.dev`. Put `<that URL>/upload` into `UPLOAD_URL` in `index.html`, commit, and push.
+
+To move photos to the SharePoint folder after the party, download them from the R2 bucket in the Cloudflare dashboard (or `npx wrangler r2 object get`) and upload them to SharePoint.

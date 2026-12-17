@@ -1,0 +1,9 @@
+name = "party-upload"
+main = "worker/index.js"
+compatibility_date = "2026-01-01"
+
+# Photo storage bucket. Create it once with:
+#   npx wrangler r2 bucket create year-end-party-photos
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "year-end-party-photos"
