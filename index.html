@@ -303,16 +303,17 @@
       const payload = {
         photos: await Promise.all(photos.map(async f => ({ name: f.name, data: await toBase64(f) }))),
       };
-      const res = await fetch(UPLOAD_URL, {
+      // no-cors: Google's reply can't be read from the browser, so the photos are sent and success is assumed
+      // once the request goes out. Check the Drive folder to confirm.
+      await fetch(UPLOAD_URL, {
         method: "POST",
+        mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `Upload failed (${res.status})`);
 
       localStorage.setItem(STORAGE_KEY, String(alreadyUploaded() + selected.length));
-      setStatus(`Thank you! ${selected.length} photo(s) uploaded.`, "ok");
+      setStatus(`Thank you! ${selected.length} photo(s) sent.`, "ok");
       addUploadedPreviews(selected);
       selected = [];
       renderPreviews();
