@@ -37,8 +37,9 @@
 
   /* ---- Header ---- */
   header { text-align: center; color: #fff; margin-bottom: 20px; text-shadow: 0 2px 12px rgba(0,0,0,.45); }
-  .eyebrow { display: inline-block; font-size: .8rem; letter-spacing: .18em; text-transform: uppercase;
-             padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.18); margin-bottom: 12px; }
+  .logo-wrap { display: inline-block; background: #fff; padding: 10px 18px; border-radius: 14px;
+               box-shadow: 0 6px 18px rgba(0,0,0,.25); margin-bottom: 14px; }
+  .logo { display: block; width: min(300px, 70vw); height: auto; }
   h1 { font-size: clamp(1.9rem, 6vw, 2.5rem); line-height: 1.1; margin: 0 0 10px; font-weight: 800; }
   .lead { margin: 0 auto; max-width: 420px; font-size: 1.02rem; line-height: 1.45; opacity: .95; }
   .lead strong { color: #ffe08a; }
@@ -106,7 +107,7 @@
 <body>
 <main>
   <header>
-    <span class="eyebrow">Philippine Allied Enterprise Corp</span>
+    <div class="logo-wrap"><img class="logo" src="logo.png" alt="Philippine Allied Enterprise Corporation"></div>
     <h1>2026 Year-End Party</h1>
     <p class="lead">Share your favorite moments from the night. You can upload up to <strong>10 photos per person</strong>.</p>
   </header>
@@ -290,7 +291,9 @@
 
   updateQuota();
   if (UPLOAD_URL.includes("YOUR-TUNNEL")) {
-    setStatus("Upload address not configured yet.", "error");
+    // Organizer note (browser console only). Guests see the friendly message instead.
+    console.warn("Set UPLOAD_URL in index.html to the tunnel address (see README).");
+    setStatus("Photo uploads open soon. Please check back in a moment.");
   }
 </script>
 </body>
