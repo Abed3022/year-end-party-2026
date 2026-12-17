@@ -149,7 +149,26 @@
   const UPLOAD_URL = "https://kansas-minutes-wash-nonprofit.trycloudflare.com/upload";
   const MAX_PER_PERSON = 10;
   const STORAGE_KEY = "yearEndPartyUploaded";
+  const MAX_SIDE = 1920;  // photos are resized to this longest side before upload (faster, fewer failures)
   // =================================================================
+
+  // Shrinks a photo to a JPEG no larger than MAX_SIDE. Falls back to the original file if the browser can't decode it.
+  async function shrinkImage(file) {
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.85));
+      if (!blob) return file;
+      return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+    } catch (err) {
+      return file;
+    }
+  }
 
   const picker = document.getElementById("picker");
   const pickLabel = document.getElementById("pickLabel");
@@ -268,7 +287,8 @@
     setStatus("Uploading...");
 
     const form = new FormData();
-    selected.forEach(f => form.append("photos", f, f.name));
+    const photos = await Promise.all(selected.map(shrinkImage));
+    photos.forEach(f => form.append("photos", f, f.name));
 
     try {
       const res = await fetch(UPLOAD_URL, { method: "POST", body: form });
