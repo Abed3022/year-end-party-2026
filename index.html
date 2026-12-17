@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 Year-End Party - Photos</title>
+<style>
+  :root {
+    --ink: #1d1d1f;
+    --muted: #5b5f6b;
+    --accent: #6d28d9;
+    --accent-2: #ec4899;
+    --ok: #067647;
+    --err: #b42318;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: #2a1645 url("background.png") center / cover fixed no-repeat;
+  }
+  /* Light wash so the scene stays visible but text stays readable */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background: linear-gradient(180deg, rgba(20,8,40,.25) 0%, rgba(20,8,40,.45) 100%);
+    pointer-events: none;
+  }
+  main {
+    position: relative;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 32px 16px 48px;
+  }
+
+  /* ---- Header ---- */
+  header { text-align: center; color: #fff; margin-bottom: 20px; text-shadow: 0 2px 12px rgba(0,0,0,.45); }
+  .eyebrow { display: inline-block; font-size: .8rem; letter-spacing: .18em; text-transform: uppercase;
+             padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.18); margin-bottom: 12px; }
+  h1 { font-size: clamp(1.9rem, 6vw, 2.5rem); line-height: 1.1; margin: 0 0 10px; font-weight: 800; }
+  .lead { margin: 0 auto; max-width: 420px; font-size: 1.02rem; line-height: 1.45; opacity: .95; }
+  .lead strong { color: #ffe08a; }
+
+  /* ---- Cards ---- */
+  .card {
+    background: rgba(255,255,255,.94);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.25);
+    backdrop-filter: blur(6px);
+  }
+
+  /* Steps */
+  .steps { display: flex; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; font-size: .82rem; color: var(--muted); }
+  .steps li { flex: 1; text-align: center; padding: 8px 4px; border-radius: 10px; background: #f1f1f6; }
+  .steps li.on { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff; font-weight: 700; }
+
+  /* Picker */
+  label.pick {
+    display: block; text-align: center; padding: 22px 16px; cursor: pointer;
+    border: 2px dashed #b9a6e8; border-radius: 16px; background: #faf8ff;
+    font-weight: 700; color: var(--accent);
+  }
+  label.pick small { display: block; font-weight: 400; color: var(--muted); margin-top: 4px; }
+  label.pick:hover { background: #f3eeff; }
+  label.pick.disabled { opacity: .5; cursor: not-allowed; }
+  label.pick input { display: none; }
+
+  /* Thumbnails */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin: 16px 0 0; }
+  .grid:empty { display: none; }
+  .thumb { position: relative; }
+  .thumb img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; background: #e7e9ee; }
+  .thumb .remove {
+    position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; padding: 0;
+    border-radius: 50%; background: rgba(0,0,0,.7); color: #fff; font-size: 17px; line-height: 28px; font-weight: 700;
+  }
+  .thumb .done {
+    position: absolute; bottom: 6px; left: 6px; background: var(--ok); color: #fff;
+    font-size: 12px; padding: 2px 7px; border-radius: 8px;
+  }
+
+  .status { min-height: 1.4em; margin: 12px 0 4px; font-size: .95rem; text-align: center; }
+  .status.error { color: var(--err); font-weight: 600; }
+  .status.ok { color: var(--ok); font-weight: 600; }
+
+  button.primary {
+    width: 100%; padding: 15px; border: 0; border-radius: 14px; cursor: pointer;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    color: #fff; font-size: 1.05rem; font-weight: 700;
+    box-shadow: 0 8px 20px rgba(109,40,217,.35);
+  }
+  button:disabled { background: #b8b9c2; box-shadow: none; cursor: not-allowed; }
+  .muted { font-size: .85rem; color: var(--muted); text-align: center; margin: 10px 0 0; }
+
+  /* Uploaded section */
+  section.uploaded { margin-top: 18px; }
+  section.uploaded .card h2 { font-size: 1.1rem; margin: 0 0 4px; }
+  .uploaded-note { font-size: .88rem; color: var(--muted); margin: 0; }
+
+  footer { text-align: center; color: rgba(255,255,255,.85); font-size: .85rem; margin-top: 22px; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="eyebrow">Philippine Allied Enterprise Corp</span>
+    <h1>2026 Year-End Party</h1>
+    <p class="lead">Share your favorite moments from the night. You can upload up to <strong>10 photos per person</strong>.</p>
+  </header>
+
+  <div class="card">
+    <ol class="steps" aria-label="Steps">
+      <li id="step1" class="on">1 · Pick photos</li>
+      <li id="step2">2 · Check them</li>
+      <li id="step3">3 · Upload</li>
+    </ol>
+
+    <label class="pick" id="pickLabel">
+      Choose photos from your gallery
+      <small>JPG, PNG, HEIC, WEBP or GIF</small>
+      <input id="picker" type="file" accept="image/*" multiple>
+    </label>
+
+    <div id="previews" class="grid"></div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <button id="send" class="primary" disabled>Upload photos</button>
+    <p class="muted" id="quota"></p>
+  </div>
+
+  <section id="uploadedSection" class="uploaded" hidden>
+    <div class="card">
+      <h2>Your uploaded photos</h2>
+      <p class="uploaded-note">Thanks for sharing! These were received from this device.</p>
+      <div id="uploaded" class="grid"></div>
+    </div>
+  </section>
+
+  <footer>Photos are shared with the 2026 Year-End Party team.</footer>
+</main>
+
+<script>
+  // ==== CONFIG ====================================================
+  // Replace with the public address of your upload server (see README).
+  const UPLOAD_URL = "https://YOUR-TUNNEL-ADDRESS/upload";
+  const MAX_PER_PERSON = 10;
+  const STORAGE_KEY = "yearEndPartyUploaded";
+  // =================================================================
+
+  const picker = document.getElementById("picker");
+  const pickLabel = document.getElementById("pickLabel");
+  const previews = document.getElementById("previews");
+  const statusEl = document.getElementById("status");
+  const sendBtn = document.getElementById("send");
+  const quotaEl = document.getElementById("quota");
+  const uploadedEl = document.getElementById("uploaded");
+  const uploadedSection = document.getElementById("uploadedSection");
+  const steps = [document.getElementById("step1"), document.getElementById("step2"), document.getElementById("step3")];
+
+  let selected = [];
+  let previewUrls = [];  // object URLs for the "ready to upload" thumbnails
+
+  const alreadyUploaded = () => parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10);
+  const remaining = () => Math.max(0, MAX_PER_PERSON - alreadyUploaded());
+
+  function setStep(n) {
+    steps.forEach((el, i) => el.classList.toggle("on", i === n));
+  }
+
+  function setStatus(msg, kind = "") {
+    statusEl.textContent = msg;
+    statusEl.className = "status " + kind;
+  }
+
+  function updateQuota() {
+    const left = remaining();
+    quotaEl.textContent = `You have ${left} of ${MAX_PER_PERSON} photos left on this device.`;
+    picker.disabled = left === 0;
+    pickLabel.classList.toggle("disabled", left === 0);
+  }
+
+  function clearPreviewUrls() {
+    previewUrls.forEach(url => URL.revokeObjectURL(url));
+    previewUrls = [];
+  }
+
+  // Thumbnails of the photos the guest has picked but not yet uploaded.
+  function renderPreviews() {
+    clearPreviewUrls();
+    previews.innerHTML = "";
+    selected.forEach((file, index) => {
+      const url = URL.createObjectURL(file);
+      previewUrls.push(url);
+
+      const wrap = document.createElement("div");
+      wrap.className = "thumb";
+
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = file.name;
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "remove";
+      remove.textContent = "×";
+      remove.title = "Remove this photo";
+      remove.setAttribute("aria-label", `Remove ${file.name}`);
+      remove.addEventListener("click", () => {
+        selected.splice(index, 1);
+        setStatus(selected.length ? `${selected.length} photo(s) ready.` : "");
+        renderPreviews();
+      });
+
+      wrap.append(img, remove);
+      previews.appendChild(wrap);
+    });
+    sendBtn.disabled = selected.length === 0 || UPLOAD_URL.includes("YOUR-TUNNEL");
+    setStep(selected.length ? 1 : 0);
+  }
+
+  // Thumbnails of the photos that were uploaded successfully on this device.
+  function addUploadedPreviews(files) {
+    uploadedSection.hidden = false;
+    files.forEach(file => {
+      const wrap = document.createElement("div");
+      wrap.className = "thumb";
+
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);  // kept on purpose: these stay on screen
+      img.alt = file.name;
+
+      const badge = document.createElement("span");
+      badge.className = "done";
+      badge.textContent = "✓";
+
+      wrap.append(img, badge);
+      uploadedEl.appendChild(wrap);
+    });
+  }
+
+  picker.addEventListener("change", () => {
+    const files = Array.from(picker.files);
+    picker.value = "";  // allow re-picking the same files later
+
+    if (files.length > remaining()) {
+      setStatus(`You can only upload ${remaining()} more photo(s).`, "error");
+      selected = [];
+    } else {
+      selected = files;
+      setStatus(selected.length ? `${selected.length} photo(s) ready.` : "");
+    }
+    renderPreviews();
+  });
+
+  sendBtn.addEventListener("click", async () => {
+    if (selected.length === 0) return;
+    if (selected.length > remaining()) {
+      setStatus(`You can only upload ${remaining()} more photo(s).`, "error");
+      return;
+    }
+
+    sendBtn.disabled = true;
+    setStep(2);
+    setStatus("Uploading...");
+
+    const form = new FormData();
+    selected.forEach(f => form.append("photos", f, f.name));
+
+    try {
+      const res = await fetch(UPLOAD_URL, { method: "POST", body: form });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Upload failed (${res.status})`);
+
+      localStorage.setItem(STORAGE_KEY, String(alreadyUploaded() + selected.length));
+      setStatus(`Thank you! ${selected.length} photo(s) uploaded.`, "ok");
+      addUploadedPreviews(selected);
+      selected = [];
+      renderPreviews();
+      setStep(0);
+    } catch (err) {
+      setStatus(`Could not upload: ${err.message}. Please try again.`, "error");
+      setStep(1);
+      sendBtn.disabled = false;
+    }
+    updateQuota();
+  });
+
+  updateQuota();
+  if (UPLOAD_URL.includes("YOUR-TUNNEL")) {
+    setStatus("Upload address not configured yet.", "error");
+  }
+</script>
+</body>
+</html>
